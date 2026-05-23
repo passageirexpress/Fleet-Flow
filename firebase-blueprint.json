@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "Company": {
+      "title": "Company",
+      "description": "Company registration info",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "nif": { "type": "string" },
+        "country": { "type": "string" },
+        "city": { "type": "string" },
+        "manager": { "type": "string" },
+        "currency": { "type": "string" }
+      },
+      "required": ["id", "name", "nif", "country"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Vehicle tracking",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "brand": { "type": "string" },
+        "model": { "type": "string" },
+        "plate": { "type": "string" },
+        "year": { "type": "number" },
+        "fuelType": { "type": "string" },
+        "status": { "type": "string" },
+        "rentPriceWeekly": { "type": "number" },
+        "assignedDriverId": { "type": "string" },
+        "companyId": { "type": "string" }
+      },
+      "required": ["id", "plate", "status"]
+    },
+    "Driver": {
+      "title": "Driver",
+      "description": "Rideshare Driver",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "status": { "type": "string" },
+        "nif": { "type": "string" },
+        "iban": { "type": "string" },
+        "companyId": { "type": "string" },
+        "payoutModel": { "type": "string" },
+        "fixedWeeklyRent": { "type": "number" },
+        "variableCommission": { "type": "number" },
+        "fixedCommission": { "type": "number" },
+        "uberUuid": { "type": "string" },
+        "boltUuid": { "type": "string" }
+      },
+      "required": ["id", "name", "status"]
+    },
+    "InvoiceStatement": {
+      "title": "Invoice Statement",
+      "description": "Weekly pay statement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "weekRange": { "type": "string" },
+        "driverId": { "type": "string" },
+        "driverName": { "type": "string" },
+        "netDriverPayout": { "type": "number" },
+        "netCompanyRevenue": { "type": "number" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "driverId", "netDriverPayout", "status"]
+    },
+    "BalanceItem": {
+      "title": "Balance Item",
+      "description": "Expense or revenue",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "type": { "type": "string" },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "description": { "type": "string" },
+        "driverId": { "type": "string" },
+        "vehicleId": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "amount", "type", "category"]
+    }
+  },
+  "firestore": {
+    "/companies/{companyId}": {
+      "schema": { "$ref": "Company" },
+      "description": "Stores company profiles"
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "Vehicle" },
+      "description": "Stores vehicles"
+    },
+    "/drivers/{driverId}": {
+      "schema": { "$ref": "Driver" },
+      "description": "Stores drivers"
+    },
+    "/statements/{statementId}": {
+      "schema": { "$ref": "InvoiceStatement" },
+      "description": "Stores invoice statements"
+    },
+    "/balances/{balanceId}": {
+      "schema": { "$ref": "BalanceItem" },
+      "description": "Stores balance items"
+    }
+  }
+}

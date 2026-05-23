@@ -1,0 +1,6 @@
+{
+  "name": "Fleet Flow Manage",
+  "description": "Plataforma SaaS completa para gestão de frota TVDE/VTC para Portugal, Espanha e França, com conciliação de CSVs da Uber/Bolt, contratos, controle financeiro, gestão documental e portal do motorista.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} { 
+      allow read, write: if false; 
+    }
+
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() { return isSignedIn() && request.auth.token.email == "passageiroexpress@gmail.com"; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isValidCompany(data) {
+      return data.keys().hasAll(['id', 'name', 'nif', 'country']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.nif is string && data.nif.size() <= 64 &&
+             data.country is string && data.country.size() <= 64;
+    }
+
+    function isValidVehicle(data) {
+      return data.keys().hasAll(['id', 'plate', 'status']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.plate is string && data.plate.size() <= 64 &&
+             data.status is string && data.status.size() <= 64;
+    }
+
+    function isValidDriver(data) {
+      return data.keys().hasAll(['id', 'name', 'status']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.status is string && data.status.size() <= 64;
+    }
+
+    function isValidStatement(data) {
+      return data.keys().hasAll(['id', 'driverId', 'netDriverPayout', 'status']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.driverId is string && data.driverId.size() <= 64 &&
+             data.netDriverPayout is number &&
+             data.status is string && data.status.size() <= 64;
+    }
+
+    function isValidBalanceItem(data) {
+      return data.keys().hasAll(['id', 'amount', 'type', 'category']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.amount is number &&
+             data.type is string && data.type.size() <= 64 &&
+             data.category is string && data.category.size() <= 64;
+    }
+
+    match /companies/{companyId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(companyId) && isValidCompany(incoming()) && incoming().id == companyId;
+      allow update: if isAdmin() && isValidId(companyId) && isValidCompany(incoming());
+      allow delete: if isAdmin() && isValidId(companyId);
+    }
+
+    match /vehicles/{vehicleId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(vehicleId) && isValidVehicle(incoming()) && incoming().id == vehicleId;
+      allow update: if isSignedIn() && isValidId(vehicleId) && isValidVehicle(incoming());
+      allow delete: if isAdmin() && isValidId(vehicleId);
+    }
+
+    match /drivers/{driverId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(driverId) && incoming().id == driverId;
+      allow update: if isSignedIn() && isValidId(driverId);
+      allow delete: if isAdmin() && isValidId(driverId);
+    }
+
+    match /statements/{statementId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(statementId) && incoming().id == statementId;
+      allow update: if isSignedIn() && isValidId(statementId);
+      allow delete: if isAdmin() && isValidId(statementId);
+    }
+
+    match /balances/{balanceId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(balanceId) && incoming().id == balanceId;
+      allow update: if isSignedIn() && isValidId(balanceId);
+      allow delete: if isAdmin() && isValidId(balanceId);
+    }
+
+    match /documents/{documentId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(documentId);
+      allow update: if isSignedIn() && isValidId(documentId);
+      allow delete: if isAdmin() && isValidId(documentId);
+    }
+  }
+}
